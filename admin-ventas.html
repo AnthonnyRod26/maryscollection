@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Historial de Ventas | Mary's Collection</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="page">
+    <header>
+      <div class="brand">
+        <a href="index.html" style="display: flex; align-items: center; gap: 16px; text-decoration: none;">
+          <img src="img/logo3.png" alt="Logo Mary's Collection" class="brand__logo" />
+          <div class="brand__name">
+            <strong>Mary's Collection</strong>
+            <span>Ropa y Calzado</span>
+          </div>
+        </a>
+      </div>
+      <nav class="nav-links">
+        <a href="index.html">Inicio</a>
+        <a href="catalogo.html">Catálogo</a>
+      </nav>
+      <div class="header-actions" id="headerActions">
+        <div class="dropdown" id="userDropdown">
+          <button class="dropdown-toggle" title="Menú de usuario">
+            👤
+          </button>
+          <div class="dropdown-menu">
+            <a href="admin-dashboard.html" class="dropdown-item">📊 Dashboard</a>
+            <a href="admin-productos.html" class="dropdown-item">📦 Productos</a>
+            <a href="admin-users.html" class="dropdown-item">👥 Administradores</a>
+            <a href="admin-ventas.html" class="dropdown-item">💰 Ventas</a>
+            <div class="dropdown-divider"></div>
+            <a href="index.html" class="dropdown-item">🏪 Ir a Tienda</a>
+            <button class="dropdown-item logout" onclick="logout()">↗️ Cerrar Sesión</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="admin-container">
+      <aside class="admin-sidebar">
+        <div class="admin-sidebar-title">Panel de Control</div>
+        <a href="admin-dashboard.html">📊 Dashboard</a>
+        <a href="admin-productos.html">📦 Productos</a>
+        <a href="admin-users.html">👥 Administradores</a>
+        <a href="admin-ventas.html" class="active">💰 Ventas</a>
+
+        <hr>
+        <a href="index.html">🏪 Ir a Tienda</a>
+        <button onclick="logout()" style="width: 100%; text-align: left; background: none; border: none; color: var(--text); padding: 12px 16px; cursor: pointer; font-size: 0.95rem;">↗️ Cerrar Sesión</button>
+      </aside>
+
+      <main class="admin-main">
+        <div class="admin-header">
+          <h1>💰 Historial de Ventas</h1>
+          <p>Historial completo de productos vendidos por clientes</p>
+        </div>
+
+        <div class="admin-stats">
+          <div class="stat-card">
+            <div class="stat-value" id="totalOrders">0</div>
+            <div class="stat-label">Total Órdenes</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="totalRevenue">COP $0</div>
+            <div class="stat-label">Ingresos Totales</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="totalProductsSold">0</div>
+            <div class="stat-label">Productos Vendidos</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="avgOrderValue">COP $0</div>
+            <div class="stat-label">Valor Promedio</div>
+          </div>
+        </div>
+
+        <div class="admin-section">
+          <div class="section-header">
+            <h2>📋 Todas las Ventas</h2>
+            <div class="filters">
+              <select id="statusFilter" onchange="filterOrders()">
+                <option value="all">Todos los estados</option>
+                <option value="delivered">Entregados</option>
+                <option value="pending">Pendientes</option>
+                <option value="cancelled">Cancelados</option>
+              </select>
+              <input type="date" id="dateFilter" onchange="filterOrders()">
+              <input type="text" id="searchFilter" placeholder="Buscar por cliente o producto..." onkeyup="filterOrders()">
+            </div>
+          </div>
+
+          <div class="admin-table-container">
+            <table class="admin-table" id="ordersTable">
+              <thead>
+                <tr>
+                  <th>ID Orden</th>
+                  <th>Cliente</th>
+                  <th>Fecha</th>
+                  <th>Estado</th>
+                  <th>Productos</th>
+                  <th>Total</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="ordersTableBody">
+                <!-- Las órdenes se cargarán aquí -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- Modal para detalles de orden -->
+    <div id="orderModal" class="modal" style="display: none;">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 id="modalTitle">Detalles de Orden</h3>
+          <button class="modal-close" onclick="closeOrderModal()">&times;</button>
+        </div>
+        <div class="modal-body" id="modalBody">
+          <!-- Detalles se cargarán aquí -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="auth.js"></script>
+  <script>
+    let allOrders = [];
+
+    async function checkAdminAccess() {
+      const currentUser = await window.api.requireAuth({ admin: true });
+      if (!currentUser) return;
+
+      updateAdminDropdown(currentUser);
+      initializeDropdown();
+      await loadOrders();
+    }
+
+    function updateAdminDropdown(user) {
+      const dropdownToggle = document.querySelector('.dropdown-toggle');
+      if (dropdownToggle) {
+        dropdownToggle.innerHTML = `👤 ${user.name.split(' ')[0]}`;
+      }
+    }
+
+    function logout() {
+      if (confirm('¿Deseas cerrar sesión?')) {
+        window.api.logout();
+      }
+    }
+
+    function initializeDropdown() {
+      const dropdown = document.getElementById('userDropdown');
+      if (!dropdown || dropdown.dataset.initialized) return;
+
+      dropdown.dataset.initialized = 'true';
+      const toggle = dropdown.querySelector('.dropdown-toggle');
+
+      toggle.addEventListener('click', function(e) {
+        e.stopPropagation();
+        dropdown.classList.toggle('active');
+      });
+
+      document.addEventListener('click', function(e) {
+        if (!dropdown.contains(e.target)) {
+          dropdown.classList.remove('active');
+        }
+      });
+    }
+
+    function initializeEvents() {
+      document.getElementById('statusFilter').addEventListener('change', filterOrders);
+      document.getElementById('dateFilter').addEventListener('change', filterOrders);
+      document.getElementById('searchFilter').addEventListener('input', filterOrders);
+    }
+
+    function getStatusKey(status) {
+      const map = {
+        pendiente: 'pending',
+        pagado: 'paid',
+        enviado: 'shipped',
+        entregado: 'delivered',
+        cancelado: 'cancelled'
+      };
+      return map[status] || status;
+    }
+
+    function getStatusText(status) {
+      const key = getStatusKey(status);
+      return {
+        delivered: '✓ Entregado',
+        pending: '⏳ Pendiente',
+        cancelled: '✗ Cancelado',
+        shipped: '🚚 Enviado',
+        paid: '💳 Pagado'
+      }[key] || status;
+    }
+
+    function getStatusClass(status) {
+      const key = getStatusKey(status);
+      return {
+        delivered: 'status-delivered',
+        pending: 'status-pending',
+        cancelled: 'status-cancelled',
+        shipped: 'status-pending',
+        paid: 'status-pending'
+      }[key] || 'status-pending';
+    }
+
+    async function loadOrders() {
+      const tbody = document.getElementById('ordersTableBody');
+      tbody.innerHTML = '<tr><td colspan="7">Cargando ventas...</td></tr>';
+
+      try {
+        allOrders = await window.api.getOrders();
+        displayOrders(allOrders);
+        updateStats(allOrders);
+      } catch (error) {
+        tbody.innerHTML = `<tr><td colspan="7" style="color:#c72b3a;">${error.message}</td></tr>`;
+      }
+    }
+
+    function displayOrders(orders) {
+      const tbody = document.getElementById('ordersTableBody');
+      tbody.innerHTML = '';
+
+      if (orders.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7">No hay ventas registradas.</td></tr>';
+        return;
+      }
+
+      orders.forEach((order) => {
+        const row = document.createElement('tr');
+        const productsList = order.items.map((item) =>
+          `${item.name || item.product?.name || 'Producto'} (x${item.quantity}) - ${window.formatCOP(item.priceAtPurchase)}`
+        ).join('<br>');
+
+        row.innerHTML = `
+          <td>${order.id}</td>
+          <td>
+            <div>${order.user?.name || 'Cliente'}</div>
+            <small style="color: var(--muted);">${order.user?.email || ''}</small>
+          </td>
+          <td>${new Date(order.createdAt).toLocaleDateString('es-ES')}</td>
+          <td><span class="status-badge ${getStatusClass(order.status)}">${getStatusText(order.status)}</span></td>
+          <td><div style="max-width: 300px; overflow: hidden; text-overflow: ellipsis;">${productsList}</div></td>
+          <td><strong>${window.formatCOP(order.total)}</strong></td>
+          <td><button class="button--ghost" onclick="showOrderDetails('${order.id}')" style="padding: 6px 12px; font-size: 0.85rem;">Ver Detalles</button></td>
+        `;
+
+        tbody.appendChild(row);
+      });
+    }
+
+    function updateStats(orders) {
+      const totalOrders = orders.length;
+      const totalRevenue = orders.reduce((sum, order) => sum + Number(order.total || 0), 0);
+      const totalProductsSold = orders.reduce((sum, order) => sum + order.items.reduce((itemSum, item) => itemSum + Number(item.quantity || 0), 0), 0);
+      const avgOrderValue = totalOrders > 0 ? totalRevenue / totalOrders : 0;
+
+      document.getElementById('totalOrders').textContent = totalOrders;
+      document.getElementById('totalRevenue').textContent = window.formatCOP(totalRevenue);
+      document.getElementById('totalProductsSold').textContent = totalProductsSold;
+      document.getElementById('avgOrderValue').textContent = window.formatCOP(avgOrderValue);
+    }
+
+    function filterOrders() {
+      const statusFilter = document.getElementById('statusFilter').value;
+      const dateFilter = document.getElementById('dateFilter').value;
+      const searchFilter = document.getElementById('searchFilter').value.toLowerCase();
+
+      let filteredOrders = [...allOrders];
+
+      if (statusFilter !== 'all') {
+        filteredOrders = filteredOrders.filter((order) => getStatusKey(order.status) === statusFilter);
+      }
+
+      if (dateFilter) {
+        filteredOrders = filteredOrders.filter((order) => new Date(order.createdAt).toISOString().split('T')[0] === dateFilter);
+      }
+
+      if (searchFilter) {
+        filteredOrders = filteredOrders.filter((order) =>
+          (order.user?.name || '').toLowerCase().includes(searchFilter) ||
+          (order.user?.email || '').toLowerCase().includes(searchFilter) ||
+          order.items.some((item) => (item.name || item.product?.name || '').toLowerCase().includes(searchFilter))
+        );
+      }
+
+      displayOrders(filteredOrders);
+      updateStats(filteredOrders);
+    }
+
+    function showOrderDetails(orderId) {
+      const order = allOrders.find((item) => item.id === orderId);
+      if (!order) return;
+
+      const modal = document.getElementById('orderModal');
+      const modalTitle = document.getElementById('modalTitle');
+      const modalBody = document.getElementById('modalBody');
+
+      modalTitle.textContent = `Detalles de Orden ${order.id}`;
+
+      const itemsHtml = order.items.map((item) => {
+        const total = Number(item.priceAtPurchase || 0) * Number(item.quantity || 0);
+        return `
+          <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #eee;">
+            <div>
+              <strong>${item.name || item.product?.name || 'Producto'}</strong><br>
+              <small style="color: var(--muted);">Cantidad: ${item.quantity}</small>
+            </div>
+            <div style="text-align: right;">
+              <div>${window.formatCOP(item.priceAtPurchase)} c/u</div>
+              <div><strong>${window.formatCOP(total)}</strong></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      modalBody.innerHTML = `
+        <div style="margin-bottom: 20px;">
+          <h4 style="margin-bottom: 10px;">Información del Cliente</h4>
+          <p><strong>Nombre:</strong> ${order.user?.name || 'Cliente'}</p>
+          <p><strong>Email:</strong> ${order.user?.email || 'Sin email'}</p>
+        </div>
+        <div style="margin-bottom: 20px;">
+          <h4 style="margin-bottom: 10px;">Detalles de la Orden</h4>
+          <p><strong>ID:</strong> ${order.id}</p>
+          <p><strong>Fecha de creación:</strong> ${new Date(order.createdAt).toLocaleString('es-ES')}</p>
+          <p><strong>Estado:</strong> ${getStatusText(order.status)}</p>
+        </div>
+        <div style="margin-bottom: 20px;">
+          <h4 style="margin-bottom: 10px;">Productos</h4>
+          ${itemsHtml}
+        </div>
+        <div style="border-top: 2px solid var(--nav); padding-top: 15px; text-align: right;">
+          <h3 style="color: var(--nav);">Total: ${window.formatCOP(order.total)}</h3>
+        </div>
+      `;
+
+      modal.style.display = 'block';
+    }
+
+    function closeOrderModal() {
+      document.getElementById('orderModal').style.display = 'none';
+    }
+
+    window.onclick = function(event) {
+      const modal = document.getElementById('orderModal');
+      if (event.target === modal) {
+        modal.style.display = 'none';
+      }
+    };
+
+    initializeEvents();
+    checkAdminAccess();
+  </script>
+</body>
+</html></content>
+<parameter name="filePath">c:\Users\Anthony\Desktop\emprendimiento\pagina web\admin-ventas.html

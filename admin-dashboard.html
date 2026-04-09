@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel Admin | Mary's Collection</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .admin-container {
+      display: flex;
+      min-height: calc(100vh - 80px);
+    }
+    .admin-sidebar {
+      width: 250px;
+      background: var(--nav);
+      padding: 24px 0;
+      position: sticky;
+      top: 80px;
+      height: calc(100vh - 80px);
+      overflow-y: auto;
+    }
+    .admin-sidebar a {
+      display: block;
+      padding: 16px 24px;
+      color: white;
+      text-decoration: none;
+      border-left: 3px solid transparent;
+      transition: all 0.2s;
+      font-weight: 500;
+    }
+    .admin-sidebar a:hover,
+    .admin-sidebar a.active {
+      background: rgba(255, 255, 255, 0.1);
+      border-left-color: var(--accent);
+    }
+    .admin-sidebar hr {
+      border: none;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      margin: 16px 0;
+    }
+    .admin-content {
+      flex: 1;
+      padding: 32px;
+      background: #f4f7fb;
+    }
+    .admin-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 32px;
+    }
+    .admin-header h1 {
+      color: var(--nav);
+      margin: 0;
+    }
+    .logout-btn {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: background 0.2s;
+    }
+    .logout-btn:hover {
+      background: #a01f2c;
+    }
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 24px;
+      margin-bottom: 32px;
+    }
+    .stat-card {
+      background: white;
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+    .stat-card h3 {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin: 0 0 12px 0;
+      text-transform: uppercase;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+    .stat-value {
+      font-size: 2rem;
+      font-weight: bold;
+      color: var(--nav);
+    }
+    .admin-section {
+      background: white;
+      padding: 32px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+    .admin-section h2 {
+      color: var(--nav);
+      margin-top: 0;
+    }
+    .admin-sidebar-title {
+      padding: 16px 24px;
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      font-weight: 600;
+      letter-spacing: 1px;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <div class="brand">
+        <a href="index.html" style="display: flex; align-items: center; gap: 16px; text-decoration: none;">
+          <img src="img/logo3.png" alt="Logo Mary's Collection" class="brand__logo" />
+          <div class="brand__name">
+            <strong>Mary's Collection</strong>
+            <span>Panel Admin</span>
+          </div>
+        </a>
+      </div>
+      <nav class="nav-links"></nav>
+      <div class="header-actions" id="headerActions">
+        <div class="dropdown" id="userDropdown">
+          <button class="dropdown-toggle" title="Menú de usuario">
+            👤
+          </button>
+          <div class="dropdown-menu">
+            <a href="admin-dashboard.html" class="dropdown-item">📊 Dashboard</a>
+            <a href="admin-productos.html" class="dropdown-item">📦 Productos</a>
+            <a href="admin-users.html" class="dropdown-item">👥 Administradores</a>
+            <a href="admin-ventas.html" class="dropdown-item">💰 Ventas</a>
+            <div class="dropdown-divider"></div>
+            <a href="index.html" class="dropdown-item">🏪 Ir a Tienda</a>
+            <button class="dropdown-item logout" onclick="logout()">↗️ Cerrar Sesión</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="admin-container">
+      <aside class="admin-sidebar">
+        <div class="admin-sidebar-title">Panel de Control</div>
+        <a href="admin-dashboard.html" class="active">📊 Dashboard</a>
+        <a href="admin-productos.html">📦 Productos</a>
+        <a href="admin-users.html">👥 Administradores</a>
+        <a href="admin-ventas.html">💰 Ventas</a>
+        
+        <hr>
+        
+        <div class="admin-sidebar-title">Cuenta</div>
+        <a href="#" onclick="logout()">🚪 Cerrar Sesión</a>
+      </aside>
+
+      <main class="admin-content">
+        <div class="admin-header">
+          <h1>Panel de Administrador</h1>
+        </div>
+
+        <div class="dashboard-grid">
+          <div class="stat-card">
+            <h3>Productos</h3>
+            <div class="stat-value" id="productCount">6</div>
+          </div>
+          <div class="stat-card">
+            <h3>Administradores</h3>
+            <div class="stat-value" id="adminCount">1</div>
+          </div>
+          <div class="stat-card">
+            <h3>Usuarios Registrados</h3>
+            <div class="stat-value" id="userCount">1</div>
+          </div>
+        </div>
+
+        <div class="admin-section">
+          <h2>Bienvenido al Panel de Administración</h2>
+          <p style="color: var(--muted); line-height: 1.6;">
+            Desde aquí puedes gestionar todos los aspectos de tu tienda Mary's Collection. 
+            Usa el menú lateral para:
+          </p>
+          <ul style="color: var(--muted); line-height: 1.8;">
+            <li><strong>Gestionar Productos:</strong> Agregar, editar o eliminar productos del catálogo</li>
+            <li><strong>Crear Administradores:</strong> Agregar nuevas cuentas de administrador con permisos completos</li>
+            <li><strong>Ver Estadísticas:</strong> Monitorear el estado general de tu tienda</li>
+          </ul>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="auth.js"></script>
+  <script>
+    async function checkAdminAccess() {
+      const currentUser = await window.api.requireAuth({ admin: true });
+      if (!currentUser) return;
+
+      updateAdminDropdown(currentUser);
+      initializeDropdown();
+      await updateStats();
+    }
+
+    function updateAdminDropdown(user) {
+      const dropdownToggle = document.querySelector('.dropdown-toggle');
+      if (dropdownToggle) {
+        dropdownToggle.innerHTML = `👤 ${user.name.split(' ')[0]}`;
+      }
+    }
+
+    async function updateStats() {
+      try {
+        const [products, users] = await Promise.all([
+          window.api.getProducts(),
+          window.api.getUsers()
+        ]);
+
+        const adminUsers = users.filter((user) => user.role === 'admin');
+        const regularUsers = users.filter((user) => user.role === 'user');
+
+        document.getElementById('productCount').textContent = products.length;
+        document.getElementById('adminCount').textContent = adminUsers.length;
+        document.getElementById('userCount').textContent = regularUsers.length;
+      } catch (error) {
+        document.getElementById('productCount').textContent = '-';
+        document.getElementById('adminCount').textContent = '-';
+        document.getElementById('userCount').textContent = '-';
+        console.error(error);
+      }
+    }
+
+    function logout() {
+      if (confirm('¿Deseas cerrar sesión?')) {
+        window.api.logout();
+      }
+    }
+
+    function initializeDropdown() {
+      const dropdown = document.getElementById('userDropdown');
+      if (!dropdown || dropdown.dataset.initialized) return;
+
+      dropdown.dataset.initialized = 'true';
+      const toggle = dropdown.querySelector('.dropdown-toggle');
+
+      toggle.addEventListener('click', function(e) {
+        e.stopPropagation();
+        dropdown.classList.toggle('active');
+      });
+
+      document.addEventListener('click', function(e) {
+        if (!dropdown.contains(e.target)) {
+          dropdown.classList.remove('active');
+        }
+      });
+    }
+
+    checkAdminAccess();
+  </script>
+</body>
+</html>

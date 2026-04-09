@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Iniciar Sesión | Mary's Collection</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="auth-page">
+  <div class="auth-container">
+    <div class="auth-layout">
+      <section class="auth-hero">
+        <div class="hero-top">
+          <img src="img/logo3.png" alt="Logo Mary's Collection" class="hero-logo">
+          <div class="hero-brand">
+            <strong>Mary's Collection</strong>
+            <span>Ropa y Calzado</span>
+          </div>
+        </div>
+        <h1>Explora lo que más te gusta.</h1>
+        <p>Encuentra estilo, comodidad y ofertas exclusivas en cada pedido.</p>
+        <ul class="feature-list">
+          <li>Catálogo renovado cada semana</li>
+          <li>Envío rápido y seguimiento seguro</li>
+          <li>Soporte en español 24/7</li>
+        </ul>
+      </section>
+
+      <section class="auth-form-section">
+        <div class="auth-card">
+          <h2>Inicia sesión</h2>
+          <p>Accede a tu cuenta para ver tus pedidos, favoritos y ofertas personalizadas.</p>
+
+          <div class="auth-alert error" id="errorMessage"></div>
+          <div class="auth-alert success" id="successMessage"></div>
+
+          <form id="loginForm">
+            <div class="form-group">
+              <label for="email">Correo electrónico</label>
+              <input type="email" id="email" name="email" placeholder="tu@email.com" required>
+            </div>
+
+            <div class="form-group">
+              <label for="password">Contraseña</label>
+              <input type="password" id="password" name="password" placeholder="Escribe tu contraseña" required>
+            </div>
+
+            <button type="submit" class="button button--primary">Iniciar sesión</button>
+          </form>
+
+          <div class="auth-link">
+            ¿No tienes cuenta? <a href="register.html">Crear cuenta</a>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div>
+      <strong>Mary's Collection</strong>
+      <p>Ropa y calzado con estilo moderno y atención cercana.</p>
+    </div>
+  </footer>
+
+  <script src="auth.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const loginForm = document.getElementById('loginForm');
+      const errorDiv = document.getElementById('errorMessage');
+      const successDiv = document.getElementById('successMessage');
+
+      const currentUser = window.api.getCurrentUser();
+      if (currentUser && window.api.getToken()) {
+        window.location.href = currentUser.role === 'admin' ? 'admin-dashboard.html' : 'index.html';
+        return;
+      }
+
+      function showError(message) {
+        errorDiv.textContent = message;
+        errorDiv.style.display = 'block';
+        successDiv.style.display = 'none';
+      }
+
+      function showSuccess(message) {
+        successDiv.textContent = message;
+        successDiv.style.display = 'block';
+        errorDiv.style.display = 'none';
+      }
+
+      loginForm.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        errorDiv.style.display = 'none';
+        successDiv.style.display = 'none';
+
+        const email = document.getElementById('email').value.trim().toLowerCase();
+        const password = document.getElementById('password').value;
+
+        try {
+          const { user } = await window.api.login(email, password);
+          showSuccess('¡Login exitoso! Redirigiendo...');
+
+          setTimeout(() => {
+            window.location.href = user.role === 'admin' ? 'admin-dashboard.html' : 'index.html';
+          }, 1200);
+        } catch (error) {
+          showError(error.message || 'No se pudo iniciar sesión.');
+          document.getElementById('password').value = '';
+        }
+      });
+    });
+  </script>
+</body>
+</html>

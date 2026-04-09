@@ -1,0 +1,230 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mary's Collection | Ropa y Calzado</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="page">
+    <header>
+      <div class="brand">
+        <a href="index.html" style="display: flex; align-items: center; gap: 16px; text-decoration: none;">
+          <img src="img/logo3.png" alt="Logo Mary's Collection" class="brand__logo" />
+          <div class="brand__name">
+            <strong>Mary's Collection</strong>
+            <span>Ropa y Calzado</span>
+          </div>
+        </a>
+      </div>
+      <nav class="nav-links">
+        <a href="index.html">Inicio</a>
+        <a href="catalogo.html">Catálogo</a>
+      </nav>
+      <div class="header-actions" id="headerActions">
+        <a href="login.html" class="button--ghost" style="padding: 8px 16px; font-size: 0.9rem;">Iniciar Sesión</a>
+        <a href="register.html" class="button" style="padding: 8px 16px; font-size: 0.9rem;">Registrarse</a>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div>
+        <span class="hero__eyebrow">Nueva temporada</span>
+        <h1>Tu estilo favorito en ropa y calzado, con actitud y calidad.</h1>
+        <p>Descubre prendas versátiles, zapatillas modernas y accesorios pensados para tu comodidad diaria. Diseño elegante y colores inspirados en tu forma de vivir.</p>
+        <div class="hero__actions">
+          <a href="catalogo.html" class="button" style="text-decoration: none; display: inline-block;">Comprar ahora</a>
+          <a href="catalogo.html?filtro=novedades" class="button--ghost" style="text-decoration: none; display: inline-block;">Ver novedades</a>
+        </div>
+        <div class="hero__stats">
+          <div class="stat">
+            <strong>+150</strong>
+            <span>Productos disponibles</span>
+          </div>
+          <div class="stat">
+            <strong>Envió rápido</strong>
+            <span>En toda la ciudad</span>
+          </div>
+          <div class="stat">
+            <strong>100%</strong>
+            <span>Satisfacción garantizada</span>
+          </div>
+        </div>
+      </div>
+      <div class="hero__visual">
+        <div class="hero__visual-content">
+          <h2>Moda que inspira.</h2>
+          <p>Prendas y calzado creados para destacar, con una paleta de colores que combina rojo, blanco y azul marino en cada detalle.</p>
+          <p class="caption">Ideal para looks casuales, urbanos y eventos especiales.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="coleccion" class="section">
+      <h2>Lo mejor de la colección</h2>
+      <p class="lead">Aquí se muestran los productos más vendidos de la tienda para que descubras lo que prefieren nuestros clientes.</p>
+      <div class="grid-cols-3" id="bestSellersGrid">
+        <p style="text-align: center; color: var(--muted); padding: 40px; grid-column: 1 / -1;">Cargando productos destacados...</p>
+      </div>
+    </section>
+
+    <section id="destacados" class="section section--light">
+      <div class="split">
+        <div>
+          <h2>Destacados de la temporada</h2>
+          <p class="lead">Abrigos, sudaderas y tenis en tonos contrastantes para elevar tu guardarropa esta temporada. Cada pieza combina la energía del rojo con la sofisticación del azul marino.</p>
+          <div class="feature-card">
+            <h3>Look urbano completo</h3>
+            <p>Encuentra el conjunto ideal: camiseta suave, jean slim y zapatillas con estilo para la calle.</p>
+            <ul>
+              <li>Textiles premium</li>
+              <li>Detalles exclusivos</li>
+              <li>Envío exprés disponible</li>
+            </ul>
+          </div>
+        </div>
+        <img src="https://images.unsplash.com/photo-1512436991641-6745cdb1723f?auto=format&fit=crop&w=950&q=80" alt="Destacado de moda" />
+      </div>
+    </section>
+
+    <section id="beneficios" class="section">
+      <h2>¿Por qué comprar con nosotros?</h2>
+      <p class="lead">Mary's Collection ofrece un servicio cercano, productos seleccionados y una experiencia de compra fácil y segura.</p>
+      <div class="grid-cols-3">
+        <div class="feature-card">
+          <h3>Calidad garantizada</h3>
+          <p>Solo trabajamos con materiales duraderos y acabados impecables para que cada prenda luzca como nueva.</p>
+        </div>
+        <div class="feature-card">
+          <h3>Envíos rápidos</h3>
+          <p>Recibe tus pedidos en tiempo récord con seguimiento desde la tienda hasta tu casa.</p>
+        </div>
+        <div class="feature-card">
+          <h3>Soporte personalizado</h3>
+          <p>Te asesoramos en tallas, estilos y combinaciones para que elijas mejor.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="contacto" class="section section--light">
+      <div class="cta">
+        <div>
+          <h2>Listo para renovar tu armario?</h2>
+          <p>Contáctanos y descubre promociones exclusivas en ropa, zapatos y accesorios.</p>
+        </div>
+        <button class="button">Enviar mensaje</button>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div>
+        <strong>Mary's Collection</strong>
+        <p>Ropa y calzado con estilo moderno y atención cercana.</p>
+      </div>
+      <div>
+        <a href="#">Política de privacidad</a> · <a href="#">Términos</a>
+      </div>
+    </footer>
+  </div>
+
+  <script src="auth.js"></script>
+  <script>
+    function updateHeaderActions() {
+      const currentUser = window.api?.getCurrentUser();
+      const headerActions = document.getElementById('headerActions');
+      if (!headerActions) return;
+
+      if (currentUser) {
+        const adminLink = currentUser.role === 'admin'
+          ? '<a href="admin-dashboard.html" class="dropdown-item">⚙ Panel Admin</a>'
+          : '';
+
+        headerActions.innerHTML = `
+          <div class="dropdown" id="userDropdown">
+            <button class="dropdown-toggle" title="Menú de usuario">
+              👤 ${currentUser.name.split(' ')[0]}
+            </button>
+            <div class="dropdown-menu">
+              <a href="perfil.html" class="dropdown-item">👤 Mi Perfil</a>
+              <a href="carrito.html" class="dropdown-item">🛒 Mi Carrito</a>
+              ${adminLink}
+              <div class="dropdown-divider"></div>
+              <button class="dropdown-item logout" onclick="logout()">🚪 Cerrar Sesión</button>
+            </div>
+          </div>
+        `;
+
+        initializeDropdown();
+        return;
+      }
+
+      headerActions.innerHTML = `
+        <a href="login.html" class="button--ghost" style="padding: 8px 16px; font-size: 0.9rem;">Iniciar Sesión</a>
+        <a href="register.html" class="button" style="padding: 8px 16px; font-size: 0.9rem;">Registrarse</a>
+      `;
+    }
+
+    function logout() {
+      if (confirm('¿Deseas cerrar sesión?')) {
+        window.api.clearSession();
+        updateHeaderActions();
+      }
+    }
+
+    function initializeDropdown() {
+      const dropdown = document.getElementById('userDropdown');
+      if (!dropdown || dropdown.dataset.initialized) return;
+
+      dropdown.dataset.initialized = 'true';
+      const toggle = dropdown.querySelector('.dropdown-toggle');
+
+      toggle.addEventListener('click', function(e) {
+        e.stopPropagation();
+        dropdown.classList.toggle('active');
+      });
+
+      document.addEventListener('click', function(e) {
+        if (!dropdown.contains(e.target)) {
+          dropdown.classList.remove('active');
+        }
+      });
+    }
+
+    async function loadBestSellers() {
+      const grid = document.getElementById('bestSellersGrid');
+      if (!grid || !window.api?.getProducts) return;
+
+      grid.innerHTML = '<p style="text-align: center; color: var(--muted); padding: 40px; grid-column: 1 / -1;">Cargando productos destacados...</p>';
+
+      try {
+        const products = await window.api.getProducts({ sort: 'bestsellers', limit: 3 });
+
+        if (!products.length) {
+          grid.innerHTML = '<p style="text-align: center; color: var(--muted); padding: 40px; grid-column: 1 / -1;">Aún no hay productos destacados para mostrar.</p>';
+          return;
+        }
+
+        grid.innerHTML = products.map((product) => `
+          <article class="product-card">
+            ${product.bestseller ? '<div class="product-badge bestseller">⭐ BESTSELLER</div>' : ''}
+            <img src="${product.image}" alt="${product.name}" />
+            <div class="product-card-content">
+              <h3>${product.name}</h3>
+              <p>${product.description || 'Producto destacado de la colección.'}</p>
+              <div class="price">${window.formatCOP(product.price)}</div>
+              <p style="margin-top: 8px; color: var(--muted); font-weight: 600;">🔥 ${product.soldCount || 0} vendidos</p>
+            </div>
+          </article>
+        `).join('');
+      } catch (error) {
+        grid.innerHTML = '<p style="text-align: center; color: #c72b3a; padding: 40px; grid-column: 1 / -1;">No se pudieron cargar los productos más vendidos.</p>';
+      }
+    }
+
+    // Actualizar al cargar
+    updateHeaderActions();
+    loadBestSellers();
+  </script>
+</body>
+</html>

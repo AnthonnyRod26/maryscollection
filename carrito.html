@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Carrito | Mary's Collection</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="page">
+    <header>
+      <div class="brand">
+        <a href="index.html" style="display: flex; align-items: center; gap: 16px; text-decoration: none;">
+          <img src="img/logo3.png" alt="Logo Mary's Collection" class="brand__logo" />
+          <div class="brand__name">
+            <strong>Mary's Collection</strong>
+            <span>Ropa y Calzado</span>
+          </div>
+        </a>
+      </div>
+      <nav class="nav-links">
+        <a href="index.html">Inicio</a>
+        <a href="catalogo.html">Catálogo</a>
+      </nav>
+      <div class="header-actions" id="headerActions">
+        <button class="icon-btn" title="Buscar">🔍</button>
+        <div class="dropdown" id="userDropdown">
+          <button class="dropdown-toggle" title="Menú de usuario">
+            👤
+          </button>
+          <div class="dropdown-menu">
+            <!-- Se actualizará dinámicamente -->
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <section class="section">
+      <h2>Mi Carrito de Compras</h2>
+
+      <div id="cartContent">
+        <!-- El contenido del carrito se cargará dinámicamente -->
+      </div>
+    </section>
+
+    <section class="section section--light">
+      <div class="cta">
+        <div>
+          <h2>¿Tienes código de descuento?</h2>
+          <p>Ingresa tu código promocional para obtener descuentos especiales.</p>
+        </div>
+        <input type="text" placeholder="Código de descuento" style="padding: 12px 16px; border-radius: 8px; border: 1px solid #ddd; width: 250px;">
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div>
+        <strong>Mary's Collection</strong>
+        <p>Ropa y calzado con estilo moderno y atención cercana.</p>
+      </div>
+      <div>
+        <a href="#">Política de privacidad</a> · <a href="#">Términos</a>
+      </div>
+    </footer>
+  </div>
+
+  <script src="auth.js"></script>
+  <script>
+    let currentCart = { items: [] };
+
+    async function checkAuth() {
+      const currentUser = await window.api.requireAuth();
+      if (!currentUser) return;
+      updateUserDropdown(currentUser);
+      initializeDropdown();
+    }
+
+    function updateUserDropdown(user) {
+      const dropdownMenu = document.querySelector('.dropdown-menu');
+      if (dropdownMenu) {
+        dropdownMenu.innerHTML = `
+          <a href="perfil.html" class="dropdown-item">👤 Mi Perfil</a>
+          <a href="carrito.html" class="dropdown-item">🛒 Mi Carrito</a>
+          <a href="compras.html" class="dropdown-item">📋 Mis Compras</a>
+          <div class="dropdown-divider"></div>
+          <button class="dropdown-item logout" onclick="logout()">↗️ Cerrar Sesión</button>
+        `;
+      }
+
+      const dropdownToggle = document.querySelector('.dropdown-toggle');
+      if (dropdownToggle) {
+        dropdownToggle.innerHTML = `👤 ${user.name.split(' ')[0]}`;
+      }
+    }
+
+    function logout() {
+      if (confirm('¿Deseas cerrar sesión?')) {
+        window.api.logout();
+      }
+    }
+
+    function initializeDropdown() {
+      const dropdown = document.getElementById('userDropdown');
+      if (!dropdown || dropdown.dataset.initialized) return;
+
+      dropdown.dataset.initialized = 'true';
+      const toggle = dropdown.querySelector('.dropdown-toggle');
+
+      toggle.addEventListener('click', function(e) {
+        e.stopPropagation();
+        dropdown.classList.toggle('active');
+      });
+
+      document.addEventListener('click', function(e) {
+        if (!dropdown.contains(e.target)) {
+          dropdown.classList.remove('active');
+        }
+      });
+    }
+
+    async function loadCart() {
+      const cartContent = document.getElementById('cartContent');
+      cartContent.innerHTML = '<p style="text-align: center; color: var(--muted); padding: 40px;">Cargando carrito...</p>';
+
+      try {
+        currentCart = await window.api.getCart();
+        const cart = currentCart.items || [];
+
+        if (cart.length === 0) {
+          cartContent.innerHTML = `
+            <div style="text-align: center; padding: 60px 20px;">
+              <h3 style="color: var(--muted); margin-bottom: 16px;">Tu carrito está vacío</h3>
+              <p style="color: var(--muted); margin-bottom: 24px;">¡Agrega algunos productos para comenzar!</p>
+              <a href="catalogo.html" class="button">Ir al Catálogo</a>
+            </div>
+          `;
+          return;
+        }
+
+        let cartItemsHtml = '';
+        let subtotal = 0;
+
+        cart.forEach((item) => {
+          const product = item.product || {};
+          const itemTotal = Number(product.price || 0) * Number(item.quantity || 0);
+          subtotal += itemTotal;
+
+          cartItemsHtml += `
+            <div class="feature-card" style="margin-bottom: 24px;">
+              <div style="display: flex; gap: 20px; align-items: center; padding-bottom: 20px; border-bottom: 1px solid #eee;">
+                <img src="${product.image || 'https://via.placeholder.com/100x100?text=Producto'}" alt="${product.name || 'Producto'}" style="width: 100px; height: 100px; object-fit: cover; border-radius: 12px;">
+                <div style="flex: 1;">
+                  <h4 style="color: var(--nav);">${product.name || 'Producto'}</h4>
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px;">
+                    <div class="price">${window.formatCOP(product.price)}</div>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                      <button onclick="updateQuantity('${item.productId}', ${item.quantity - 1})" style="padding: 4px 8px; border: 1px solid #ddd; border-radius: 4px; background: none;">-</button>
+                      <input type="number" min="1" value="${item.quantity}" onchange="updateQuantity('${item.productId}', this.value)" style="width: 60px; padding: 6px; border: 1px solid #ddd; border-radius: 6px; text-align: center;">
+                      <button onclick="updateQuantity('${item.productId}', ${item.quantity + 1})" style="padding: 4px 8px; border: 1px solid #ddd; border-radius: 4px; background: none;">+</button>
+                    </div>
+                  </div>
+                  <div style="margin-top: 8px; font-weight: 500;">Total: ${window.formatCOP(itemTotal)}</div>
+                </div>
+                <button onclick="removeFromCart('${item.productId}')" style="background: none; border: none; font-size: 1.2rem; cursor: pointer; color: var(--muted);">×</button>
+              </div>
+            </div>
+          `;
+        });
+
+        cartContent.innerHTML = `
+          <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 40px; margin-top: 32px;">
+            <div>
+              ${cartItemsHtml}
+              <a href="catalogo.html" class="button--ghost" style="width: 100%; padding: 12px;">Continuar comprando</a>
+            </div>
+            <div class="feature-card">
+              <h3>Resumen de compra</h3>
+              <div style="margin-top: 24px;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
+                  <span>Subtotal:</span>
+                  <span>${window.formatCOP(subtotal)}</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
+                  <span>Envío:</span>
+                  <span style="color: var(--accent);">Gratis</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
+                  <span>Impuestos:</span>
+                  <span>Incluidos</span>
+                </div>
+                <div style="border-top: 1px solid #eee; padding-top: 12px; margin-top: 12px; display: flex; justify-content: space-between; font-weight: bold; font-size: 1.1rem;">
+                  <span>Total:</span>
+                  <span style="color: var(--accent);">${window.formatCOP(subtotal)}</span>
+                </div>
+              </div>
+              <button class="button" onclick="checkout()" style="width: 100%; margin-top: 24px; padding: 14px;">Proceder al pago</button>
+              <p style="text-align: center; color: var(--muted); font-size: 0.9rem; margin-top: 12px;">Pagos seguros con SSL</p>
+            </div>
+          </div>
+        `;
+      } catch (error) {
+        cartContent.innerHTML = `<p style="text-align: center; color: #c72b3a; padding: 40px;">${error.message}</p>`;
+      }
+    }
+
+    async function updateQuantity(productId, newQuantity) {
+      const quantity = parseInt(newQuantity, 10);
+
+      if (quantity < 1) {
+        await removeFromCart(productId);
+        return;
+      }
+
+      try {
+        await window.api.updateCartItem(productId, quantity);
+        await loadCart();
+      } catch (error) {
+        alert(error.message || 'No se pudo actualizar el carrito.');
+      }
+    }
+
+    async function removeFromCart(productId) {
+      try {
+        await window.api.removeCartItem(productId);
+        await loadCart();
+      } catch (error) {
+        alert(error.message || 'No se pudo eliminar el producto.');
+      }
+    }
+
+    async function checkout() {
+      try {
+        await window.api.checkout();
+        alert('¡Compra realizada exitosamente! Tu pedido está siendo procesado.');
+        window.location.href = 'compras.html';
+      } catch (error) {
+        alert(error.message || 'No se pudo completar la compra.');
+      }
+    }
+
+    (async function initPage() {
+      const user = await window.api.requireAuth();
+      if (!user) return;
+      updateUserDropdown(user);
+      initializeDropdown();
+      await loadCart();
+    })();
+  </script>
+</body>
+</html>

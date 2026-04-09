@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mi Perfil | Mary's Collection</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="page">
+    <header>
+      <div class="brand">
+        <a href="index.html" style="display: flex; align-items: center; gap: 16px; text-decoration: none;">
+          <img src="img/logo3.png" alt="Logo Mary's Collection" class="brand__logo" />
+          <div class="brand__name">
+            <strong>Mary's Collection</strong>
+            <span>Ropa y Calzado</span>
+          </div>
+        </a>
+      </div>
+      <nav class="nav-links">
+        <a href="index.html">Inicio</a>
+        <a href="catalogo.html">Catálogo</a>
+      </nav>
+      <div class="header-actions" id="headerActions">
+        <div class="dropdown" id="userDropdown">
+          <button class="dropdown-toggle" title="Menú de usuario">
+            👤
+          </button>
+          <div class="dropdown-menu">
+            <a href="perfil.html" class="dropdown-item">👤 Mi Perfil</a>
+            <a href="carrito.html" class="dropdown-item">🛒 Mi Carrito</a>
+            <div class="dropdown-divider"></div>
+            <button class="dropdown-item logout" onclick="logout()">↗️ Cerrar Sesión</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <section class="section">
+      <h2>Mi Cuenta</h2>
+      
+      <div style="display: flex; gap: 24px; margin-bottom: 24px; border-bottom: 1px solid #eee; padding-bottom: 16px;">
+        <a href="perfil.html" style="color: var(--nav); font-weight: 600; text-decoration: none; position: relative; padding-bottom: 12px; border-bottom: 3px solid var(--accent);">Mi Información</a>
+        <a href="compras-curso.html" style="color: var(--muted); font-weight: 600; text-decoration: none; padding-bottom: 12px;">Compras en Curso</a>
+        <a href="compras.html" style="color: var(--muted); font-weight: 600; text-decoration: none; padding-bottom: 12px;">Historial</a>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 40px; margin-top: 32px;">
+        
+        <div class="feature-card">
+          <div style="text-align: center; margin-bottom: 24px;">
+            <div style="width: 120px; height: 120px; background: var(--accent); border-radius: 50%; margin: 0 auto 16px; display: flex; align-items: center; justify-content: center; color: white; font-size: 3rem;">👤</div>
+            <h3>Usuario</h3>
+            <p style="color: var(--muted);">usuario@example.com</p>
+          </div>
+          <button class="button" style="width: 100%; margin-bottom: 12px;">Editar perfil</button>
+          <button class="button--ghost" style="width: 100%;">Cerrar sesión</button>
+        </div>
+
+        <div>
+          <div class="feature-card" style="margin-bottom: 24px;">
+            <h3>Mi información</h3>
+            <div style="margin-top: 16px;">
+              <p><strong>Nombre:</strong> Juan Pérez</p>
+              <p style="margin-top: 8px;"><strong>Email:</strong> juan@example.com</p>
+              <p style="margin-top: 8px;"><strong>Teléfono:</strong> +1 234 567 8900</p>
+              <p style="margin-top: 8px;"><strong>Ciudad:</strong> Ciudad de México</p>
+            </div>
+          </div>
+
+          <div class="feature-card">
+            <h3>Mis pedidos recientes</h3>
+            <div style="margin-top: 16px;">
+              <div style="padding: 16px; background: #f5f5f5; border-radius: 12px; margin-bottom: 12px;">
+                <p><strong>Pedido #12345</strong></p>
+                <p style="color: var(--muted); font-size: 0.9rem;">3 productos - COP $511.920</p>
+                <p style="color: var(--accent); font-size: 0.9rem;">✓ Entregado el 20 de marzo</p>
+              </div>
+              <div style="padding: 16px; background: #f5f5f5; border-radius: 12px; margin-bottom: 16px;">
+                <p><strong>Pedido #12344</strong></p>
+                <p style="color: var(--muted); font-size: 0.9rem;">2 productos - COP $339.960</p>
+                <p style="color: var(--accent); font-size: 0.9rem;">✓ Entregado el 5 de marzo</p>
+              </div>
+              <a href="compras.html" class="button--ghost" style="display: block; text-align: center; padding: 12px; text-decoration: none;">Ver todo el historial de compras</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--light">
+      <div class="cta">
+        <div>
+          <h2>¿Tienes preguntas?</h2>
+          <p>Contacta con nuestro equipo de soporte para cualquier duda sobre tu cuenta o pedidos.</p>
+        </div>
+        <button class="button">Contactar</button>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div>
+        <strong>Mary's Collection</strong>
+        <p>Ropa y calzado con estilo moderno y atención cercana.</p>
+      </div>
+      <div>
+        <a href="#">Política de privacidad</a> · <a href="#">Términos</a>
+      </div>
+    </footer>
+  </div>
+
+  <script src="auth.js"></script>
+  <script>
+    async function checkAuth() {
+      const currentUser = await window.api.requireAuth();
+      if (!currentUser) return;
+
+      updateUserDropdown(currentUser);
+      initializeDropdown();
+      await loadProfile(currentUser);
+    }
+
+    function updateUserDropdown(user) {
+      const dropdownToggle = document.querySelector('.dropdown-toggle');
+      if (dropdownToggle) {
+        dropdownToggle.innerHTML = `👤 ${user.name.split(' ')[0]}`;
+      }
+    }
+
+    function logout() {
+      if (confirm('¿Deseas cerrar sesión?')) {
+        window.api.logout();
+      }
+    }
+
+    function initializeDropdown() {
+      const dropdown = document.getElementById('userDropdown');
+      if (!dropdown || dropdown.dataset.initialized) return;
+
+      dropdown.dataset.initialized = 'true';
+      const toggle = dropdown.querySelector('.dropdown-toggle');
+
+      toggle.addEventListener('click', function(e) {
+        e.stopPropagation();
+        dropdown.classList.toggle('active');
+      });
+
+      document.addEventListener('click', function(e) {
+        if (!dropdown.contains(e.target)) {
+          dropdown.classList.remove('active');
+        }
+      });
+    }
+
+    async function loadProfile(fallbackUser) {
+      try {
+        const profileResponse = await window.api.getProfile();
+        const user = profileResponse.user || fallbackUser;
+        const orders = await window.api.getOrders();
+
+        const cards = document.querySelectorAll('.feature-card');
+        const profileCard = cards[0];
+        const infoCard = cards[1];
+        const ordersCard = cards[2];
+
+        profileCard.innerHTML = `
+          <div style="text-align: center; margin-bottom: 24px;">
+            <div style="width: 120px; height: 120px; background: var(--accent); border-radius: 50%; margin: 0 auto 16px; display: flex; align-items: center; justify-content: center; color: white; font-size: 3rem;">👤</div>
+            <h3>${user.name}</h3>
+            <p style="color: var(--muted);">${user.email}</p>
+          </div>
+          <button class="button" style="width: 100%; margin-bottom: 12px;" onclick="window.location.href='compras.html'">Ver compras</button>
+          <button class="button--ghost" style="width: 100%;" onclick="logout()">Cerrar sesión</button>
+        `;
+
+        infoCard.innerHTML = `
+          <h3>Mi información</h3>
+          <div style="margin-top: 16px;">
+            <p><strong>Nombre:</strong> ${user.name}</p>
+            <p style="margin-top: 8px;"><strong>Email:</strong> ${user.email}</p>
+            <p style="margin-top: 8px;"><strong>Rol:</strong> ${user.role === 'admin' ? 'Administrador' : 'Cliente'}</p>
+            <p style="margin-top: 8px;"><strong>Miembro desde:</strong> ${new Date(user.createdAt).toLocaleDateString('es-ES')}</p>
+          </div>
+        `;
+
+        const recentOrders = orders.slice(0, 3);
+        const ordersHtml = recentOrders.length
+          ? recentOrders.map((order) => `
+              <div style="padding: 16px; background: #f5f5f5; border-radius: 12px; margin-bottom: 12px;">
+                <p><strong>${order.id}</strong></p>
+                <p style="color: var(--muted); font-size: 0.9rem;">${order.items.length} productos - ${window.formatCOP(order.total)}</p>
+                <p style="color: var(--accent); font-size: 0.9rem;">${new Date(order.createdAt).toLocaleDateString('es-ES')}</p>
+              </div>
+            `).join('')
+          : '<p style="color: var(--muted);">Aún no tienes pedidos registrados.</p>';
+
+        ordersCard.innerHTML = `
+          <h3>Mis pedidos recientes</h3>
+          <div style="margin-top: 16px;">
+            ${ordersHtml}
+            <a href="compras.html" class="button--ghost" style="display: block; text-align: center; padding: 12px; text-decoration: none;">Ver todo el historial de compras</a>
+          </div>
+        `;
+      } catch (error) {
+        console.error(error);
+      }
+    }
+
+    checkAuth();
+  </script>
+</body>
+</html>
