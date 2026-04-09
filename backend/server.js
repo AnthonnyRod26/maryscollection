@@ -12,8 +12,8 @@ const frontendRoot = path.join(__dirname, '..');
 
 // Middleware
 app.use(cors());
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: '6mb' }));
+app.use(express.urlencoded({ extended: true, limit: '6mb' }));
 
 app.use((req, res, next) => {
   if (req.path === '/backend' || req.path.startsWith('/backend/')) {
@@ -58,7 +58,14 @@ app.use((req, res) => {
 
 // Manejo global de errores
 app.use((err, req, res, next) => {
-  console.error(err.stack);
+  console.error(err.stack || err);
+
+  if (err?.type === 'entity.too.large') {
+    return res.status(413).json({
+      message: 'La imagen es demasiado pesada. Usa una imagen de hasta 2 MB.'
+    });
+  }
+
   res.status(500).json({ message: 'Error interno del servidor' });
 });
 
