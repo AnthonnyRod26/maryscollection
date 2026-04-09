@@ -1,5 +1,13 @@
 (() => {
-  const API_BASE = 'http://localhost:5000/api';
+  const API_PORT = '5000';
+  const storedApiBase = localStorage.getItem('apiBaseUrl');
+  const currentHost = window.location.hostname;
+  const protocol = window.location.protocol === 'https:' ? 'https:' : 'http:';
+  const inferredApiBase =
+    currentHost && currentHost !== 'localhost' && currentHost !== '127.0.0.1'
+      ? `${protocol}//${currentHost}:${API_PORT}/api`
+      : `${protocol}//localhost:${API_PORT}/api`;
+  const API_BASE = (storedApiBase || inferredApiBase).replace(/\/$/, '');
   const COP_CONVERSION_RATE = 4000;
   const currencyFormatter = new Intl.NumberFormat('es-CO', {
     style: 'currency',
@@ -84,6 +92,15 @@
     localStorage.removeItem('currentUser');
   };
 
+  const setApiBaseUrl = (baseUrl) => {
+    if (!baseUrl) return;
+    localStorage.setItem('apiBaseUrl', baseUrl.replace(/\/$/, ''));
+  };
+
+  const clearApiBaseUrl = () => {
+    localStorage.removeItem('apiBaseUrl');
+  };
+
   async function request(endpoint, options = {}) {
     const headers = {
       'Content-Type': 'application/json',
@@ -124,6 +141,8 @@
     getToken,
     saveSession,
     clearSession,
+    setApiBaseUrl,
+    clearApiBaseUrl,
     logout(redirect = 'login.html') {
       clearSession();
       window.location.href = redirect;

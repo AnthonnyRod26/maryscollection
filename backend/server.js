@@ -4,6 +4,7 @@ const cors = require('cors');
 const connectDB = require('./db');
 const seedDefaults = require('./seed');
 const mongoose = require('mongoose');
+const os = require('os');
 
 const app = express();
 
@@ -39,6 +40,21 @@ app.use((err, req, res, next) => {
 });
 
 const PORT = process.env.PORT || 5000;
+const HOST = process.env.HOST || '0.0.0.0';
+
+const getLocalNetworkIp = () => {
+  const interfaces = os.networkInterfaces();
+
+  for (const entries of Object.values(interfaces)) {
+    for (const details of entries || []) {
+      if (details.family === 'IPv4' && !details.internal) {
+        return details.address;
+      }
+    }
+  }
+
+  return 'localhost';
+};
 
 const startServer = async () => {
   const dbConnection = await connectDB();
@@ -49,11 +65,14 @@ const startServer = async () => {
     console.log('🧪 El backend se ejecutará con datos demo locales para productos.');
   }
 
-  app.listen(PORT, () => {
+  app.listen(PORT, HOST, () => {
+    const lanIp = getLocalNetworkIp();
+
     console.log(`
   🚀 Servidor iniciado en puerto ${PORT}
   📦 Mary's Collection - Backend
-  🌐 Health check: http://localhost:${PORT}/api/health
+  🌐 Health check local: http://localhost:${PORT}/api/health
+  📱 Health check red local: http://${lanIp}:${PORT}/api/health
   `);
   });
 };
