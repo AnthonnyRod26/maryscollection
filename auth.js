@@ -1,12 +1,28 @@
 (() => {
   const API_PORT = '5000';
   const storedApiBase = localStorage.getItem('apiBaseUrl');
-  const currentHost = window.location.hostname;
-  const protocol = window.location.protocol === 'https:' ? 'https:' : 'http:';
-  const inferredApiBase =
-    currentHost && currentHost !== 'localhost' && currentHost !== '127.0.0.1'
-      ? `${protocol}//${currentHost}:${API_PORT}/api`
-      : `${protocol}//localhost:${API_PORT}/api`;
+  const { protocol, hostname, port, origin } = window.location;
+
+  const inferredApiBase = (() => {
+    if (!hostname || protocol === 'file:') {
+      return `http://localhost:${API_PORT}/api`;
+    }
+
+    if (port === API_PORT) {
+      return `${origin}/api`;
+    }
+
+    if (hostname === 'localhost' || hostname === '127.0.0.1') {
+      return `${protocol}//${hostname}:${API_PORT}/api`;
+    }
+
+    if (protocol === 'https:') {
+      return `${protocol}//${hostname}/api`;
+    }
+
+    return `${protocol}//${hostname}:${API_PORT}/api`;
+  })();
+
   const API_BASE = (storedApiBase || inferredApiBase).replace(/\/$/, '');
   const COP_CONVERSION_RATE = 4000;
   const currencyFormatter = new Intl.NumberFormat('es-CO', {

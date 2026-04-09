@@ -1,4 +1,5 @@
 require('dotenv').config();
+const path = require('path');
 const express = require('express');
 const cors = require('cors');
 const connectDB = require('./db');
@@ -7,11 +8,25 @@ const mongoose = require('mongoose');
 const os = require('os');
 
 const app = express();
+const frontendRoot = path.join(__dirname, '..');
 
 // Middleware
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+app.use((req, res, next) => {
+  if (req.path === '/backend' || req.path.startsWith('/backend/')) {
+    return res.status(404).json({ message: 'Ruta no encontrada' });
+  }
+
+  next();
+});
+
+app.use(express.static(frontendRoot, {
+  extensions: ['html'],
+  index: 'index.html'
+}));
 
 // Rutas
 app.use('/api/auth', require('./routes/auth'));
@@ -28,9 +43,17 @@ app.get('/api/health', (req, res) => {
   });
 });
 
+app.get('/', (req, res) => {
+  res.sendFile(path.join(frontendRoot, 'index.html'));
+});
+
 // Manejo de rutas no encontradas
 app.use((req, res) => {
-  res.status(404).json({ message: 'Ruta no encontrada' });
+  if (req.path.startsWith('/api/')) {
+    return res.status(404).json({ message: 'Ruta no encontrada' });
+  }
+
+  return res.status(404).sendFile(path.join(frontendRoot, 'index.html'));
 });
 
 // Manejo global de errores
